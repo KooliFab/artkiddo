@@ -1,0 +1,276 @@
+{
+  "generation": 1,
+  "journal": [
+    {
+      "seq": 1,
+      "kind": "upsert",
+      "entityType": "child",
+      "entityId": "3c28f3b4-45e7-451e-b6f5-738847a2f29a",
+      "snapshot": {
+        "fields": {
+          "name": "Léa",
+          "birthDate": "2019-03-01",
+          "lifecycle": "active"
+        },
+        "revisions": {
+          "lifecycle": 1,
+          "name": 1,
+          "birthDate": 1
+        },
+        "media": [],
+        "unavailableMedia": []
+      },
+      "opId": "0137865f-ece9-49be-b81f-c8cb0c6bccb4"
+    },
+    {
+      "seq": 2,
+      "kind": "upsert",
+      "entityType": "child",
+      "entityId": "ec5990b4-92ad-4046-998f-95fbbcb818d9",
+      "snapshot": {
+        "fields": {
+          "name": "Tom",
+          "birthDate": "2019-03-01",
+          "lifecycle": "active"
+        },
+        "revisions": {
+          "lifecycle": 1,
+          "name": 1,
+          "birthDate": 1
+        },
+        "media": [],
+        "unavailableMedia": []
+      },
+      "opId": "bff38cc5-ff65-4159-a516-847e6769b16d"
+    },
+    {
+      "seq": 3,
+      "kind": "upsert",
+      "entityType": "child",
+      "entityId": "02b9a274-e474-4ccf-a1ce-cd4825058cfa",
+      "snapshot": {
+        "fields": {
+          "name": "Zoé",
+          "birthDate": "2019-03-01",
+          "lifecycle": "active"
+        },
+        "revisions": {
+          "lifecycle": 1,
+          "name": 1,
+          "birthDate": 1
+        },
+        "media": [],
+        "unavailableMedia": []
+      },
+      "opId": "a6b94e4d-31ca-4a81-a405-9dbf2a91c134"
+    },
+    {
+      "seq": 4,
+      "kind": "upsert",
+      "entityType": "child",
+      "entityId": "0f600000-0000-4000-8000-000000000001",
+      "snapshot": {
+        "fields": {
+          "name": "Distant",
+          "birthDate": "2018-05-01",
+          "lifecycle": "active"
+        },
+        "revisions": {
+          "name": 1,
+          "birthDate": 1,
+          "lifecycle": 1
+        },
+        "media": [],
+        "unavailableMedia": []
+      }
+    },
+    {
+      "seq": 5,
+      "kind": "upsert",
+      "entityType": "child",
+      "entityId": "3c28f3b4-45e7-451e-b6f5-738847a2f29a",
+      "snapshot": {
+        "fields": {
+          "name": "Léa (papa)",
+          "birthDate": "2019-03-01",
+          "lifecycle": "active"
+        },
+        "revisions": {
+          "lifecycle": 1,
+          "name": 2,
+          "birthDate": 1
+        },
+        "media": [],
+        "unavailableMedia": []
+      }
+    },
+    {
+      "seq": 6,
+      "kind": "upsert",
+      "entityType": "child",
+      "entityId": "3c28f3b4-45e7-451e-b6f5-738847a2f29a",
+      "snapshot": {
+        "fields": {
+          "name": "Léa (maman)",
+          "birthDate": "2019-03-01",
+          "lifecycle": "active"
+        },
+        "revisions": {
+          "lifecycle": 1,
+          "name": 3,
+          "birthDate": 1
+        },
+        "media": [],
+        "unavailableMedia": []
+      },
+      "opId": "00b2e717-9830-445f-8b97-e2e08aafb0b4"
+    },
+    {
+      "seq": 7,
+      "kind": "upsert",
+      "entityType": "child",
+      "entityId": "ec5990b4-92ad-4046-998f-95fbbcb818d9",
+      "snapshot": {
+        "fields": {
+          "name": "Tom R.",
+          "birthDate": "2019-03-01",
+          "lifecycle": "active"
+        },
+        "revisions": {
+          "lifecycle": 1,
+          "name": 2,
+          "birthDate": 1
+        },
+        "media": [],
+        "unavailableMedia": []
+      },
+      "opId": "d8ba7149-ebee-418e-8e3f-10d1bb84f956"
+    }
+  ],
+  "entities": [
+    {
+      "type": "child",
+      "id": "3c28f3b4-45e7-451e-b6f5-738847a2f29a",
+      "lifecycle": "active",
+      "values": {
+        "name": "Léa (maman)",
+        "birthDate": "2019-03-01"
+      },
+      "revisions": {
+        "lifecycle": 1,
+        "name": 3,
+        "birthDate": 1
+      },
+      "media": [],
+      "unavailable": []
+    },
+    {
+      "type": "child",
+      "id": "ec5990b4-92ad-4046-998f-95fbbcb818d9",
+      "lifecycle": "active",
+      "values": {
+        "name": "Tom R.",
+        "birthDate": "2019-03-01"
+      },
+      "revisions": {
+        "lifecycle": 1,
+        "name": 2,
+        "birthDate": 1
+      },
+      "media": [],
+      "unavailable": []
+    },
+    {
+      "type": "child",
+      "id": "02b9a274-e474-4ccf-a1ce-cd4825058cfa",
+      "lifecycle": "active",
+      "values": {
+        "name": "Zoé",
+        "birthDate": "2019-03-01"
+      },
+      "revisions": {
+        "lifecycle": 1,
+        "name": 1,
+        "birthDate": 1
+      },
+      "media": [],
+      "unavailable": []
+    },
+    {
+      "type": "child",
+      "id": "0f600000-0000-4000-8000-000000000001",
+      "lifecycle": "active",
+      "values": {
+        "name": "Distant",
+        "birthDate": "2018-05-01"
+      },
+      "revisions": {
+        "name": 1,
+        "birthDate": 1,
+        "lifecycle": 1
+      },
+      "media": [],
+      "unavailable": []
+    }
+  ],
+  "receipts": {
+    "0137865f-ece9-49be-b81f-c8cb0c6bccb4": {
+      "opId": "0137865f-ece9-49be-b81f-c8cb0c6bccb4",
+      "accepted": {
+        "name": 1,
+        "birthDate": 1
+      },
+      "conflicts": [],
+      "alreadyApplied": false
+    },
+    "bff38cc5-ff65-4159-a516-847e6769b16d": {
+      "opId": "bff38cc5-ff65-4159-a516-847e6769b16d",
+      "accepted": {
+        "name": 1,
+        "birthDate": 1
+      },
+      "conflicts": [],
+      "alreadyApplied": false
+    },
+    "a6b94e4d-31ca-4a81-a405-9dbf2a91c134": {
+      "opId": "a6b94e4d-31ca-4a81-a405-9dbf2a91c134",
+      "accepted": {
+        "name": 1,
+        "birthDate": 1
+      },
+      "conflicts": [],
+      "alreadyApplied": false
+    },
+    "22365e7b-7ae5-425b-8ae2-c4586b568a53": {
+      "opId": "22365e7b-7ae5-425b-8ae2-c4586b568a53",
+      "accepted": {},
+      "conflicts": [
+        {
+          "field": "name",
+          "localValue": "Léa (maman)",
+          "remoteValue": "Léa (papa)",
+          "baseRevision": 1,
+          "remoteRevision": 2,
+          "kind": "field"
+        }
+      ],
+      "alreadyApplied": false
+    },
+    "00b2e717-9830-445f-8b97-e2e08aafb0b4": {
+      "opId": "00b2e717-9830-445f-8b97-e2e08aafb0b4",
+      "accepted": {
+        "name": 3
+      },
+      "conflicts": [],
+      "alreadyApplied": false
+    },
+    "d8ba7149-ebee-418e-8e3f-10d1bb84f956": {
+      "opId": "d8ba7149-ebee-418e-8e3f-10d1bb84f956",
+      "accepted": {
+        "name": 2
+      },
+      "conflicts": [],
+      "alreadyApplied": false
+    }
+  }
+}

@@ -1,0 +1,226 @@
+{
+  "format": 1,
+  "core": "57fb33273cebf00ef3c519d349e347442c7f7d54",
+  "frozenAt": "2026-12-03T15:16:56.855305Z",
+  "familyId": "family-a",
+  "vault": {
+    "children": {
+      "0f600000-0000-4000-8000-000000000001": {
+        "name": "Distant",
+        "birthDate": "2018-05-01",
+        "trashed": false
+      },
+      "55b96bb2-1448-4110-b927-bcf54d7d18a2": {
+        "name": "Tom R.",
+        "birthDate": "2019-03-01",
+        "trashed": false
+      },
+      "c8aebd38-5a34-43fa-9dfb-0227ad49b85f": {
+        "name": "Léa (maman)",
+        "birthDate": "2019-03-01",
+        "trashed": false
+      },
+      "fec36a75-e30e-4716-8cce-db20e0a543a0": {
+        "name": "Zoé L.",
+        "birthDate": "2019-03-01",
+        "trashed": false
+      }
+    },
+    "artworks": {
+      "06e2163b-0ed9-424f-829e-d435a703da16": {
+        "childId": "c8aebd38-5a34-43fa-9dfb-0227ad49b85f",
+        "addedAt": "2026-01-03T00:00:00.000Z",
+        "drawnAt": null,
+        "story": "Brouillon",
+        "trashed": true,
+        "original": "3fab324e24fd9f672b36a8cedd8585e9b642fd9d0ac06a136f31580f9f8efc58",
+        "audio": null,
+        "audioDurationMs": null
+      },
+      "44675089-78ba-4edf-abaa-cd46809fdea1": {
+        "childId": "c8aebd38-5a34-43fa-9dfb-0227ad49b85f",
+        "addedAt": "2026-01-01T00:00:00.000Z",
+        "drawnAt": "2025-12-24",
+        "story": "Un dragon",
+        "trashed": false,
+        "original": "f1af3cdffd6e2ac8aae9b07acf573f05729842af632279c3c3f2ab6d60ebe815",
+        "audio": "b2a8170614e23194ae2951423d601987f518ce2f11205d7b0b708080103b9f76",
+        "audioDurationMs": 1500
+      },
+      "fabd49b2-2d81-4301-a2ad-d50db66b8e13": {
+        "childId": "55b96bb2-1448-4110-b927-bcf54d7d18a2",
+        "addedAt": "2026-01-02T00:00:00.000Z",
+        "drawnAt": null,
+        "story": "Un grand bateau",
+        "trashed": false,
+        "original": "b760651dc2b45b4585a22e1acaf65d06f545434886166ac846396f1d5d5312cb",
+        "audio": null,
+        "audioDurationMs": null
+      }
+    }
+  },
+  "queue": [
+    {
+      "opId": "c462378d-9ac1-418e-b467-e14d6a9526d9",
+      "entity": "child",
+      "entityId": "c8aebd38-5a34-43fa-9dfb-0227ad49b85f",
+      "op": "upsert",
+      "state": "in_flight",
+      "attempts": 1,
+      "patch": {
+        "opId": "c462378d-9ac1-418e-b467-e14d6a9526d9",
+        "entityType": "child",
+        "entityId": "c8aebd38-5a34-43fa-9dfb-0227ad49b85f",
+        "baseRevisions": {
+          "name": 2
+        },
+        "fields": {
+          "name": "Léa (maman)"
+        },
+        "media": [],
+        "createdAt": "2026-12-03T15:16:56.703364Z"
+      }
+    },
+    {
+      "opId": "439fa9ea-cc0f-4475-a393-0ee0a0450f50",
+      "entity": "artwork",
+      "entityId": "44675089-78ba-4edf-abaa-cd46809fdea1",
+      "op": "upsert",
+      "state": "pending",
+      "attempts": 0,
+      "patch": null
+    },
+    {
+      "opId": "4c61857f-0524-4e86-963d-ab8af85ff4ce",
+      "entity": "artwork",
+      "entityId": "fabd49b2-2d81-4301-a2ad-d50db66b8e13",
+      "op": "upsert",
+      "state": "pending",
+      "attempts": 0,
+      "patch": null
+    },
+    {
+      "opId": "21197050-24b0-4c53-adb3-52498a07820e",
+      "entity": "artwork",
+      "entityId": "06e2163b-0ed9-424f-829e-d435a703da16",
+      "op": "upsert",
+      "state": "pending",
+      "attempts": 0,
+      "patch": null
+    },
+    {
+      "opId": "87b21e1d-8e4c-4f8a-9105-74016eff3615",
+      "entity": "artwork",
+      "entityId": "06e2163b-0ed9-424f-829e-d435a703da16",
+      "op": "delete",
+      "state": "pending",
+      "attempts": 0,
+      "patch": {
+        "opId": "87b21e1d-8e4c-4f8a-9105-74016eff3615",
+        "entityType": "artwork",
+        "entityId": "06e2163b-0ed9-424f-829e-d435a703da16",
+        "baseRevisions": {
+          "lifecycle": 0
+        },
+        "fields": {
+          "lifecycle": "trashed"
+        },
+        "media": [],
+        "createdAt": "2026-12-03T15:16:56.786967Z"
+      }
+    },
+    {
+      "opId": "ee34d1d0-948d-4e41-8327-42a4a1d49d16",
+      "entity": "child",
+      "entityId": "fec36a75-e30e-4716-8cce-db20e0a543a0",
+      "op": "upsert",
+      "state": "pending",
+      "attempts": 3,
+      "patch": {
+        "opId": "ee34d1d0-948d-4e41-8327-42a4a1d49d16",
+        "entityType": "child",
+        "entityId": "fec36a75-e30e-4716-8cce-db20e0a543a0",
+        "baseRevisions": {
+          "name": 1
+        },
+        "fields": {
+          "name": "Zoé L."
+        },
+        "media": [],
+        "createdAt": "2026-12-03T15:16:56.801526Z"
+      }
+    }
+  ],
+  "replaced": [
+    {
+      "entityId": "c8aebd38-5a34-43fa-9dfb-0227ad49b85f",
+      "field": "name",
+      "value": "Léa (papa)",
+      "source": "remote"
+    }
+  ],
+  "cursor": {
+    "value": "5",
+    "generation": 1
+  },
+  "archive": {
+    "children": 4,
+    "artworks": 3,
+    "restored": {
+      "children": {
+        "0f600000-0000-4000-8000-000000000001": {
+          "name": "Distant",
+          "birthDate": "2018-05-01",
+          "trashed": false
+        },
+        "55b96bb2-1448-4110-b927-bcf54d7d18a2": {
+          "name": "Tom R.",
+          "birthDate": "2019-03-01",
+          "trashed": false
+        },
+        "c8aebd38-5a34-43fa-9dfb-0227ad49b85f": {
+          "name": "Léa (maman)",
+          "birthDate": "2019-03-01",
+          "trashed": false
+        },
+        "fec36a75-e30e-4716-8cce-db20e0a543a0": {
+          "name": "Zoé L.",
+          "birthDate": "2019-03-01",
+          "trashed": false
+        }
+      },
+      "artworks": {
+        "06e2163b-0ed9-424f-829e-d435a703da16": {
+          "childId": "c8aebd38-5a34-43fa-9dfb-0227ad49b85f",
+          "addedAt": "2026-01-03T00:00:00.000Z",
+          "drawnAt": null,
+          "story": "Brouillon",
+          "trashed": true,
+          "original": "3fab324e24fd9f672b36a8cedd8585e9b642fd9d0ac06a136f31580f9f8efc58",
+          "audio": null,
+          "audioDurationMs": null
+        },
+        "44675089-78ba-4edf-abaa-cd46809fdea1": {
+          "childId": "c8aebd38-5a34-43fa-9dfb-0227ad49b85f",
+          "addedAt": "2026-01-01T00:00:00.000Z",
+          "drawnAt": "2025-12-24",
+          "story": "Un dragon",
+          "trashed": false,
+          "original": "f1af3cdffd6e2ac8aae9b07acf573f05729842af632279c3c3f2ab6d60ebe815",
+          "audio": "b2a8170614e23194ae2951423d601987f518ce2f11205d7b0b708080103b9f76",
+          "audioDurationMs": 1500
+        },
+        "fabd49b2-2d81-4301-a2ad-d50db66b8e13": {
+          "childId": "55b96bb2-1448-4110-b927-bcf54d7d18a2",
+          "addedAt": "2026-01-02T00:00:00.000Z",
+          "drawnAt": null,
+          "story": "Un grand bateau",
+          "trashed": false,
+          "original": "b760651dc2b45b4585a22e1acaf65d06f545434886166ac846396f1d5d5312cb",
+          "audio": null,
+          "audioDurationMs": null
+        }
+      }
+    }
+  }
+}

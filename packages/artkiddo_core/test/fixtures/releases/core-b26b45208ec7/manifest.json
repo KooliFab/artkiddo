@@ -1,0 +1,16 @@
+{
+  "archive.zip": "53d2b16614973349981222fc1ef170454f44a6de39aed040ff0c4b19a4141a9d",
+  "docs/artworks/27a5ebaa-973f-4838-85e7-284af1a3617a.jpg": "b760651dc2b45b4585a22e1acaf65d06f545434886166ac846396f1d5d5312cb",
+  "docs/artworks/458647a6-5fbe-4dad-bf45-0fda23f5f47b.jpg": "3fab324e24fd9f672b36a8cedd8585e9b642fd9d0ac06a136f31580f9f8efc58",
+  "docs/artworks/9c104c0c-7472-4cf1-a21e-4daadd714a22.jpg": "f1af3cdffd6e2ac8aae9b07acf573f05729842af632279c3c3f2ab6d60ebe815",
+  "docs/artworks_derivatives/27a5ebaa-973f-4838-85e7-284af1a3617a_display.jpg": "054136117d434364de41da845516821a34e6ac400f81b233f99685f0665eb03c",
+  "docs/artworks_derivatives/27a5ebaa-973f-4838-85e7-284af1a3617a_thumb.jpg": "ced17933bce788f63332a83f765b56f7e729a33402341ad81636e8ffd4be98d6",
+  "docs/artworks_derivatives/458647a6-5fbe-4dad-bf45-0fda23f5f47b_display.jpg": "8ccceccb0d1b7465ca389d5e15f414e52a2f40388170ec26c935bedb2470bb96",
+  "docs/artworks_derivatives/458647a6-5fbe-4dad-bf45-0fda23f5f47b_thumb.jpg": "dd561e8b37b5775cdd86af870b45446fbb03c1ad1924249e46b456e0717585cd",
+  "docs/artworks_derivatives/9c104c0c-7472-4cf1-a21e-4daadd714a22_display.jpg": "27e7a2c7bb8a571a347f81682571bf770f224d063b38f90b4ad847cdd8747f62",
+  "docs/artworks_derivatives/9c104c0c-7472-4cf1-a21e-4daadd714a22_thumb.jpg": "8f4290724e1921a2fb4cc03977eec7f1672686b56ffca70ee1438baf873a25da",
+  "docs/audio/9c104c0c-7472-4cf1-a21e-4daadd714a22/v1.m4a": "b2a8170614e23194ae2951423d601987f518ce2f11205d7b0b708080103b9f76",
+  "expected.json": "7576c37515c186d3ef2c841c1bafbcd76436c3fc265f8d05e4677b5238bb45bd",
+  "remote.json": "0d5d8ddc00db87b11061b038f1d06a9c5ff47dd425895acb4b05ade3bb9ecab2",
+  "vault.sqlite": "75c04a910106dc6d586c263da7ddfaa4295fdb8317964ebc64ee107d7105bc74"
+}
