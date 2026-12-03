@@ -8,6 +8,8 @@ import '../local/database/app_database.dart';
 import '../local/logging/log.dart';
 import '../local/repositories/artworks_repository.dart';
 import '../local/storage/local_vault.dart';
+import '../local/storage/vault_activity_lock.dart';
+import 'remote_trash_notice.dart';
 import 'change_journal_pull.dart';
 import 'operation_receipts.dart';
 import 'replaced_values.dart';
@@ -24,12 +26,17 @@ class SyncRunSummary {
   final int pushFailed;
   final int pulledChildren;
   final int pulledArtworks;
+
+  /// Artworks whose original is on this device that another member put in
+  /// the trash during this run; also kept in [RemoteTrashNoticeStore].
+  final int trashedHereByOthers;
   final AppFailure? lastError;
   const SyncRunSummary({
     required this.pushSucceeded,
     required this.pushFailed,
     required this.pulledChildren,
     required this.pulledArtworks,
+    this.trashedHereByOthers = 0,
     this.lastError,
   });
 }
@@ -108,6 +115,10 @@ class SyncEngine {
   final ReplacedValuesRepository replacedValues;
   final VaultMetaRepository vaultMeta;
   final String? Function() currentUserId;
+
+  /// Where a remote trash of this device's originals is kept until the
+  /// parent has seen it.
+  final RemoteTrashNoticeStore remoteTrashNotices;
   late final OutboxReceiptHandler _receipts;
   late final ChangeJournalPull _journal = ChangeJournalPull(
     db,
@@ -133,7 +144,9 @@ class SyncEngine {
     required this.currentUserId,
     this.isEntryDeferred,
     ReplacedValuesRepository? replacedValues,
-  }) : replacedValues = replacedValues ?? ReplacedValuesRepository(db) {
+    RemoteTrashNoticeStore? remoteTrashNotices,
+  }) : replacedValues = replacedValues ?? ReplacedValuesRepository(db),
+       remoteTrashNotices = remoteTrashNotices ?? RemoteTrashNoticeStore() {
     _receipts = OutboxReceiptHandler(db, outbox, this.replacedValues);
   }
 
@@ -169,9 +182,11 @@ class SyncEngine {
   }) {
     final active = _activeSync;
     if (active != null) return active;
-    final run = _runSync(
-      onProgress: onProgress,
-    ).whenComplete(() => _activeSync = null);
+    // An archive export or import of this vault waits for the run, and the
+    // run for them (`VaultActivityLock`).
+    final run = VaultActivityLock.of(db)
+        .run(() => _runSync(onProgress: onProgress))
+        .whenComplete(() => _activeSync = null);
     _activeSync = run;
     return run;
   }
@@ -199,6 +214,15 @@ class SyncEngine {
     AppFailure? pullError;
     try {
       pullResult = await _pull(onProgress: onProgress);
+    } on SyncUpgradeRequiredException catch (error, stack) {
+      // Nothing of the page was applied and the cursor did not move: the
+      // updated app reads it again.
+      pullResult = (0, 0);
+      pullError = UpgradeRequiredFailure(cause: error, stack: stack);
+      Log.w(
+        'Lecture arrêtée : mise à jour de l’app nécessaire ($error)',
+        'Sync',
+      );
     } on PullApplyFailure catch (error, stack) {
       pullResult = (0, 0);
       pullError = error.failure;
@@ -215,8 +239,29 @@ class SyncEngine {
       pushFailed: pushResult.$2,
       pulledChildren: pullResult.$1,
       pulledArtworks: pullResult.$2,
+      trashedHereByOthers: _journal.lastRunTrashedHere,
       lastError: pushResult.$3 ?? pullError,
     );
+    if (summary.trashedHereByOthers > 0) {
+      Log.w(
+        '${summary.trashedHereByOthers} œuvre(s) de cet appareil mises à la '
+            'corbeille par un autre membre',
+        'Sync',
+      );
+      try {
+        await remoteTrashNotices.add(
+          summary.trashedHereByOthers,
+          DateTime.now(),
+        );
+      } catch (error, stack) {
+        Log.e(
+          'Avertissement de corbeille non enregistré',
+          error,
+          stack,
+          'Sync',
+        );
+      }
+    }
     Log.i(
       'Synchronisation terminée : ${summary.pushSucceeded} envoyés, ${summary.pushFailed} échecs, ${summary.pulledChildren} enfants et ${summary.pulledArtworks} œuvres reçus',
       'Sync',
@@ -344,6 +389,14 @@ class SyncEngine {
           );
           failed++;
           lastError = QuotaExceededFailure(resetsAt: e.resetsAt);
+        } on SyncUpgradeRequiredException catch (e, st) {
+          // The service no longer serves this version: every other entry
+          // would get the same answer. The queue stays as it is.
+          await outbox.markFailed(entry.seq, error: 'upgradeRequired');
+          Log.w('Envoi arrêté : mise à jour de l’app nécessaire', 'Sync');
+          failed++;
+          lastError = UpgradeRequiredFailure(cause: e, stack: st);
+          return (succeeded, failed, lastError);
         } on GlobalUploadsSuspendedException catch (e) {
           await outbox.markFailed(entry.seq, error: 'globalUploadsSuspended');
           Log.w(
@@ -438,6 +491,30 @@ class SyncEngine {
       await outbox.replacePatch(entry.seq, sent);
       Log.w(
         'Entrée ${entry.seq} : purge refusée, envoyée en corbeille',
+        'Sync',
+      );
+      receipt = await protocolBackend.applyPatch(sent);
+    } on OperationIdReusedException {
+      // The remote side applied *another* patch under this id: a copy of this
+      // vault (a phone restored or transferred from this one) sent its own
+      // version of the same queued operation. Replaying would be refused on
+      // every attempt and hold every later operation of the entity behind
+      // it. The same content goes out under a fresh id; its base
+      // revisions may now be stale, which the ordinary conflict rule handles
+      // (the local value wins, the other one is kept).
+      sent = EntityPatch(
+        opId: outbox.newOpId(),
+        entityType: patch.entityType,
+        entityId: patch.entityId,
+        baseRevisions: patch.baseRevisions,
+        fields: patch.fields,
+        media: patch.media,
+        createdAt: patch.createdAt,
+      );
+      await outbox.replacePatch(entry.seq, sent);
+      Log.w(
+        'Entrée ${entry.seq} : identifiant déjà utilisé par une copie de ce '
+            'coffre, renvoyée sous un nouvel identifiant',
         'Sync',
       );
       receipt = await protocolBackend.applyPatch(sent);

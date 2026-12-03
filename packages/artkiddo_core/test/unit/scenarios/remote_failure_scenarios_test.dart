@@ -3,6 +3,9 @@
 // erased, every operation stays queued with its identity, and everything goes
 // out once the remote side is back.
 
+@Tags(['data-safety'])
+library;
+
 import 'dart:io';
 
 import 'package:artkiddo_core/artkiddo_core.dart';

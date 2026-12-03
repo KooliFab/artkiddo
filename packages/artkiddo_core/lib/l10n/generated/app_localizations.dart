@@ -1615,6 +1615,18 @@ abstract class AppLocalizations {
   /// **'Restaurer'**
   String get trashRestore;
 
+  /// Gallery warning: another family member trashed artworks whose original lives on this device; until is the earliest local erase date.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Une œuvre de cet appareil a été mise à la corbeille par un autre membre de la famille. Restaurez-la avant le {until} si vous voulez la garder : sa photo originale sera ensuite effacée de cet appareil.} other{{count} œuvres de cet appareil ont été mises à la corbeille par un autre membre de la famille. Restaurez-les avant le {until} si vous voulez les garder : leurs photos originales seront ensuite effacées de cet appareil.}}'**
+  String remoteTrashNoticeBody(int count, DateTime until);
+
+  /// Button of the remote trash warning that opens the trash.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir la corbeille'**
+  String get remoteTrashNoticeOpenTrash;
+
   /// Localized user-facing copy.
   ///
   /// In fr, this message translates to:
@@ -1879,6 +1891,18 @@ abstract class AppLocalizations {
   /// **'Cette œuvre reste enregistrée sur cet appareil. Elle sera envoyée automatiquement dès qu\'une place se libère.'**
   String get errorQuotaExceededBody;
 
+  /// Sync error: this app version can no longer synchronize.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettez à jour l’application'**
+  String get errorUpgradeRequiredTitle;
+
+  /// Sync error: this app version can no longer synchronize.
+  ///
+  /// In fr, this message translates to:
+  /// **'La sauvegarde est en pause : cette version ne peut plus échanger avec le service. Vos œuvres restent sur cet appareil et rien n’est perdu ; la sauvegarde reprendra là où elle s’est arrêtée après la mise à jour.'**
+  String get errorUpgradeRequiredBody;
+
   /// Localized user-facing copy.
   ///
   /// In fr, this message translates to:
@@ -1998,6 +2022,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Préparation de votre copie… {completed} sur {total}'**
   String vaultArchiveExportProgress(int completed, int total);
+
+  /// Archive export and import (settings): shown while a synchronization run must end first.
+  ///
+  /// In fr, this message translates to:
+  /// **'Synchronisation en cours… La copie commencera dès qu’elle sera terminée.'**
+  String get vaultArchiveWaitingForSync;
 
   /// Archive export and import (settings).
   ///

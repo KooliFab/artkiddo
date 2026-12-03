@@ -53,6 +53,10 @@ class _VaultArchiveScreenState extends ConsumerState<VaultArchiveScreen> {
       final result = await ref
           .read(vaultArchiveExporterProvider)
           .shareArchive(
+            onWaitingForSync: () {
+              if (!mounted) return;
+              setState(() => _progress = l10n.vaultArchiveWaitingForSync);
+            },
             onProgress: (completed, total) {
               if (!mounted) return;
               setState(
@@ -106,7 +110,13 @@ class _VaultArchiveScreenState extends ConsumerState<VaultArchiveScreen> {
         }
         return;
       }
-      final result = await importer.importArchive(file);
+      final result = await importer.importArchive(
+        file,
+        onWaitingForSync: () {
+          if (!mounted) return;
+          setState(() => _progress = l10n.vaultArchiveWaitingForSync);
+        },
+      );
       final lines = <String>[
         if (!result.changedAnything)
           l10n.vaultArchiveImportNothingNew

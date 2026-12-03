@@ -4,6 +4,9 @@
 // loses nothing. That the core holds no provider SDK is checked by
 // `tool/guard_public_boundary.sh`, which runs with the rest of the validation.
 
+@Tags(['data-safety'])
+library;
+
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
 

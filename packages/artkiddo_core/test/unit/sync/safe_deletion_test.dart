@@ -3,6 +3,9 @@
 // first; an artwork purged remotely comes back on this phone only, with its
 // owner told so; and no error path of the sync engine deletes anything.
 
+@Tags(['data-safety'])
+library;
+
 import 'dart:io';
 
 import 'package:artkiddo_core/artkiddo_core.dart';

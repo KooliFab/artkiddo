@@ -78,6 +78,11 @@ class ChangeJournalPull {
   /// side rejected its cursor.
   static const _maxRestarts = 3;
 
+  /// Artworks whose original is on this device that the last [run] moved
+  /// to the local trash because of a remote trash or purge.
+  int lastRunTrashedHere = 0;
+  int _pageTrashedHere = 0;
+
   /// Returns how many child and artwork changes were applied.
   /// [onArtworks] receives the running count of artwork changes.
   Future<(int, int)> run({void Function(int artworks)? onArtworks}) async {
@@ -85,6 +90,7 @@ class ChangeJournalPull {
     var restarts = 0;
     var children = 0;
     var artworks = 0;
+    lastRunTrashedHere = 0;
     while (true) {
       final SyncChangePage page;
       try {
@@ -105,6 +111,7 @@ class ChangeJournalPull {
         continue;
       }
       try {
+        _pageTrashedHere = 0;
         await _db.transaction(() async {
           for (final change in page.changes) {
             await _apply(change);
@@ -115,6 +122,7 @@ class ChangeJournalPull {
       } catch (e, st) {
         throw PullApplyFailure(LocalWriteFailure(cause: e, stack: st));
       }
+      lastRunTrashedHere += _pageTrashedHere;
       for (final change in page.changes) {
         if (change.entityType == SyncEntityType.child) {
           children++;
@@ -244,6 +252,16 @@ class ChangeJournalPull {
     }
     if (row == null) return;
     final now = _now();
+    _pageTrashedHere +=
+        await (_db.selectOnly(_db.artworksTable)
+              ..addColumns([_db.artworksTable.id.count()])
+              ..where(
+                _db.artworksTable.childId.equals(id) &
+                    _db.artworksTable.deletedAt.isNull() &
+                    _db.artworksTable.relativeImagePath.isNotNull(),
+              ))
+            .map((r) => r.read(_db.artworksTable.id.count()) ?? 0)
+            .getSingle();
     await (_db.update(_db.artworksTable)
           ..where((t) => t.childId.equals(id) & t.deletedAt.isNull()))
         .write(ArtworksTableCompanion(deletedAt: Value(now)));
@@ -305,6 +323,9 @@ class ChangeJournalPull {
         return;
       }
       final now = _now();
+      if (row.deletedAt == null && row.relativeImagePath != null) {
+        _pageTrashedHere++;
+      }
       await _setArtwork(
         id,
         ArtworksTableCompanion(
@@ -403,6 +424,7 @@ class ChangeJournalPull {
     if (trashed) {
       if (row.deletedAt == null) {
         companion = companion.copyWith(deletedAt: Value(_now()));
+        if (row.relativeImagePath != null) _pageTrashedHere++;
       }
     } else if (row.deletedAt != null && !local.removes) {
       companion = companion.copyWith(deletedAt: const Value(null));

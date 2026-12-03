@@ -3,6 +3,9 @@
 // that dies half way and a disk that fills up: nothing is resurrected, nothing
 // is lost, and the bytes of every file are the ones that were written.
 
+@Tags(['data-safety'])
+library;
+
 import 'dart:io';
 
 import 'package:artkiddo_core/artkiddo_core.dart';

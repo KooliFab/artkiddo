@@ -3,6 +3,9 @@
 // pages, a journal that was rebuilt, or an artwork served before its child
 // never misses a row and never loses what it holds locally.
 
+@Tags(['data-safety'])
+library;
+
 import 'dart:io';
 
 import 'package:artkiddo_core/artkiddo_core.dart';

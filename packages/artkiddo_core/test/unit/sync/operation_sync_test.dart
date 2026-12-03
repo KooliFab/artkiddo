@@ -2,6 +2,9 @@
 // `SyncProtocolBackend`, applies each receipt to its own operation only, and
 // keeps every value that lost a conflict.
 
+@Tags(['data-safety'])
+library;
+
 import 'dart:async';
 import 'dart:io';
 

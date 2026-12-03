@@ -3,6 +3,9 @@
 // acknowledged row and nothing queued. INV-07: what waits or fails in the
 // outbox is always visible, and the counters agree with the outbox.
 
+@Tags(['data-safety'])
+library;
+
 import 'package:artkiddo_core/artkiddo_core.dart';
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';

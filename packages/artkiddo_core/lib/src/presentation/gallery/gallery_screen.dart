@@ -21,6 +21,7 @@ import '../children/child_editor_controller.dart';
 import '../children/child_editor_screen.dart';
 import '../children/children_providers.dart';
 import '../children/children_screen.dart';
+import '../children/remote_trash_banner.dart';
 import '../config/app_capabilities.dart';
 import '../providers/backup_status_providers.dart';
 import '../providers/core_providers.dart';
@@ -472,6 +473,14 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> {
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: _margin(width)),
                 child: statusBanner(context),
+              ),
+            ),
+          // Only a synchronized vault receives another member's trash.
+          if (capabilities.remoteBackup)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: _margin(width)),
+                child: const RemoteTrashBanner(),
               ),
             ),
           ..._buildGallerySlivers(

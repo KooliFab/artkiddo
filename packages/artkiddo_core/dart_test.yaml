@@ -1,0 +1,4 @@
+# Tests a release gate runs before every store build: no parent may lose a
+# photo or a value through a sync, an update, an archive or a restore.
+tags:
+  data-safety:

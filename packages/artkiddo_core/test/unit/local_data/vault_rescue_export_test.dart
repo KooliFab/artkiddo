@@ -1,3 +1,6 @@
+@Tags(['data-safety'])
+library;
+
 import 'dart:io';
 
 import 'package:archive/archive.dart';

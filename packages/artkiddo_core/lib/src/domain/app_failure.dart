@@ -91,3 +91,11 @@ class GlobalUploadsSuspendedFailure extends AppFailure {
     super.stack,
   });
 }
+
+/// This version of the app can no longer synchronize: the service
+/// requires a newer one, or the family's journal holds what only a newer one
+/// reads. Nothing is lost: the vault and its queue stay as they are, and the
+/// update resumes where this version stopped.
+class UpgradeRequiredFailure extends AppFailure {
+  const UpgradeRequiredFailure({super.cause, super.stack});
+}

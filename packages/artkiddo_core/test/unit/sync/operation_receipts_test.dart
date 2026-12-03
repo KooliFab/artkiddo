@@ -1,5 +1,8 @@
 // How one receipt is applied to its own operation, without an engine.
 
+@Tags(['data-safety'])
+library;
+
 import 'dart:io';
 
 import 'package:artkiddo_core/artkiddo_core.dart';

@@ -1,6 +1,10 @@
 // Complete export and import: `manifest.json` + `media/…`, import in a
 // temporary directory first, never an overwrite (INV-13).
 
+@Tags(['data-safety'])
+library;
+
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -13,6 +17,7 @@ import 'package:artkiddo_core/src/local/repositories/children_repository.dart';
 import 'package:artkiddo_core/src/local/storage/atomic_file.dart';
 import 'package:artkiddo_core/src/local/storage/local_vault.dart';
 import 'package:artkiddo_core/src/local/storage/media_versions.dart';
+import 'package:artkiddo_core/src/local/storage/vault_activity_lock.dart';
 import 'package:artkiddo_core/src/local/storage/vault_archive_export.dart';
 import 'package:artkiddo_core/src/local/storage/vault_archive_import.dart';
 import 'package:artkiddo_core/src/local/storage/vault_archive_manifest.dart';
@@ -597,6 +602,38 @@ void main() {
       await expectRefused(archive, VaultArchiveFailure.invalidManifest);
     });
 
+    test('C-14 a child name the remote side would refuse for ever', () async {
+      final manifest = _manifestJson();
+      ((manifest['children']! as List).first as Map)['name'] = 'L' * 101;
+      final archive = await _archive(target.root, {
+        'manifest.json': utf8.encode(jsonEncode(manifest)),
+      });
+      await expectRefused(archive, VaultArchiveFailure.invalidManifest);
+    });
+
+    test('C-14 a story the remote side would refuse for ever', () async {
+      final manifest = _manifestJson();
+      ((manifest['artworks']! as List).first as Map)['story'] = 'é' * 501;
+      final archive = await _archive(target.root, {
+        'manifest.json': utf8.encode(jsonEncode(manifest)),
+      });
+      await expectRefused(archive, VaultArchiveFailure.invalidManifest);
+    });
+
+    test('an empty story is imported as no story', () async {
+      final manifest = _manifestJson(media: [_mediaJson(bytes)]);
+      ((manifest['artworks']! as List).first as Map)['story'] = '';
+      final archive = await _archive(target.root, {
+        'manifest.json': utf8.encode(jsonEncode(manifest)),
+        'media/$_artId/original-v1.jpg': bytes,
+      });
+      await target.importer().importArchive(archive);
+      final row = await (target.db.select(
+        target.db.artworksTable,
+      )..where((t) => t.id.equals(_artId))).getSingle();
+      expect(row.story, isNull);
+    });
+
     test('one corrupted file among valid ones imports nothing', () async {
       await seed(source);
       final export = await source.exporter().exportArchive();
@@ -916,6 +953,39 @@ void main() {
       expect(manifest.children, isEmpty);
       expect(manifest.media, isEmpty);
       expect(manifest.partial, isFalse);
+    });
+
+    test('E-03 an export started during a sync waits for it, and the archive '
+        'it writes imports', () async {
+      await seed(source);
+      // A synchronization run holds the vault: it receives a new child, and
+      // only later its artwork.
+      final childArrived = Completer<void>();
+      final release = Completer<void>();
+      final sync = VaultActivityLock.of(source.db).run(() async {
+        final child = await addChild(source, 'Zoé', DateTime(2020, 5, 5));
+        childArrived.complete();
+        await release.future;
+        await addArtwork(source, child, 'late.jpg', story: 'Arrivée');
+      });
+      await childArrived.future;
+
+      var waited = false;
+      final export = source.exporter().exportArchive(
+        onWaitingForSync: () => waited = true,
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(waited, isTrue);
+      release.complete();
+      await sync;
+      final result = await export;
+
+      final manifest = await manifestOf(result.archive);
+      expect(manifest.children.map((c) => c.name), contains('Zoé'));
+      expect(manifest.artworks.map((a) => a.story), contains('Arrivée'));
+      final imported = await target.importer().importArchive(result.archive);
+      expect(imported.addedChildren, 3);
+      expect(imported.addedArtworks, 4);
     });
   });
 }

@@ -2,11 +2,15 @@
 // page, never loses an incoming change, and never lets one overwrite a local
 // edit that is still waiting to be sent.
 
+@Tags(['data-safety'])
+library;
+
 import 'dart:io';
 
 import 'package:artkiddo_core/artkiddo_core.dart';
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import 'operation_sync_test.dart' show FakeProtocolBackend, Node;
@@ -484,6 +488,71 @@ void main() {
       expect(artwork.deletedAt, isNotNull);
       final original = await node.vault.resolveFile(artwork.relativeImagePath!);
       expect(await original.exists(), isTrue);
+    });
+  });
+
+  // G-05: the parent whose phone holds the original is told when
+  // another member trashes it, and the warning outlives the run.
+  group('warning when another member trashes an original of this device', () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    test('a remote trash and a remote child purge are counted and kept until '
+        'seen; what holds no original here is not', () async {
+      final childId = await node.newChild();
+      final other = await node.newChild('Autre');
+      await node.sync();
+      final trashed = await localArtwork(childId);
+      final ofPurgedChild = await localArtwork(other);
+      backend.remoteCreate(
+        SyncEntityType.artwork,
+        trashed,
+        artworkFields(childId),
+      );
+      backend.remoteCreate(
+        SyncEntityType.artwork,
+        ofPurgedChild,
+        artworkFields(other),
+      );
+      // Known only remotely: no original on this device.
+      backend.remoteCreate(
+        SyncEntityType.artwork,
+        _uuid.v4(),
+        artworkFields(childId),
+      );
+      final first = await node.sync();
+      expect(first.trashedHereByOthers, 0);
+
+      backend.remoteLifecycle(SyncEntityType.artwork, trashed, 'trashed');
+      backend.remoteLifecycle(SyncEntityType.child, other, 'purged');
+      final summary = await node.sync();
+
+      expect(summary.trashedHereByOthers, 2);
+      final store = RemoteTrashNoticeStore();
+      final notice = (await store.read())!;
+      expect(notice.count, 2);
+
+      // A later run adds nothing for what is already in the trash.
+      backend.remoteLifecycle(SyncEntityType.artwork, trashed, 'purged');
+      expect((await node.sync()).trashedHereByOthers, 0);
+      expect((await store.read())!.count, 2);
+
+      await store.clear();
+      expect(await store.read(), isNull);
+    });
+
+    test('a trash made on this device is not reported', () async {
+      final childId = await node.newChild();
+      await node.sync();
+      final id = await localArtwork(childId);
+      backend.remoteCreate(SyncEntityType.artwork, id, artworkFields(childId));
+      await node.sync();
+
+      await node.artworks.delete(id);
+      final summary = await node.sync();
+
+      expect((await artworkRow(id))!.deletedAt, isNotNull);
+      expect(summary.trashedHereByOthers, 0);
+      expect(await RemoteTrashNoticeStore().read(), isNull);
     });
   });
 

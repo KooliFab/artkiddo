@@ -2,6 +2,9 @@
 // — the two new local tables C-06 adds — covering behaviors not already
 // exercised end-to-end by `operation_sync_test.dart`.
 
+@Tags(['data-safety'])
+library;
+
 import 'dart:io';
 
 import 'package:drift/native.dart';

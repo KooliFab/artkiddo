@@ -110,6 +110,13 @@ class ErrorPresenter {
         body: l10n.errorQuotaExceededBody,
         actionLabel: l10n.commonRetry,
       ),
+      // Nothing to retry: only an update of the app lets it go on. The
+      // vault stays usable and complete meanwhile.
+      UpgradeRequiredFailure() => PresentedError(
+        title: l10n.errorUpgradeRequiredTitle,
+        body: l10n.errorUpgradeRequiredBody,
+        actionLabel: l10n.commonUnderstood,
+      ),
       GlobalUploadsSuspendedFailure(:final message) => PresentedError(
         title: l10n.syncUploadSuspendedTitle,
         body: message,

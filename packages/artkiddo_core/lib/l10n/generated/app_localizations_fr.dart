@@ -997,6 +997,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trashRestore => 'Restaurer';
 
   @override
+  String remoteTrashNoticeBody(int count, DateTime until) {
+    final intl.DateFormat untilDateFormat = intl.DateFormat.yMMMMd(localeName);
+    final String untilString = untilDateFormat.format(until);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count œuvres de cet appareil ont été mises à la corbeille par un autre membre de la famille. Restaurez-les avant le $untilString si vous voulez les garder : leurs photos originales seront ensuite effacées de cet appareil.',
+      one:
+          'Une œuvre de cet appareil a été mise à la corbeille par un autre membre de la famille. Restaurez-la avant le $untilString si vous voulez la garder : sa photo originale sera ensuite effacée de cet appareil.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remoteTrashNoticeOpenTrash => 'Voir la corbeille';
+
+  @override
   String get trashRestoring => 'Restauration…';
 
   @override
@@ -1157,6 +1176,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cette œuvre reste enregistrée sur cet appareil. Elle sera envoyée automatiquement dès qu\'une place se libère.';
 
   @override
+  String get errorUpgradeRequiredTitle => 'Mettez à jour l’application';
+
+  @override
+  String get errorUpgradeRequiredBody =>
+      'La sauvegarde est en pause : cette version ne peut plus échanger avec le service. Vos œuvres restent sur cet appareil et rien n’est perdu ; la sauvegarde reprendra là où elle s’est arrêtée après la mise à jour.';
+
+  @override
   String get errorUnknownTitle => 'Une erreur est survenue';
 
   @override
@@ -1224,6 +1250,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String vaultArchiveExportProgress(int completed, int total) {
     return 'Préparation de votre copie… $completed sur $total';
   }
+
+  @override
+  String get vaultArchiveWaitingForSync =>
+      'Synchronisation en cours… La copie commencera dès qu’elle sera terminée.';
 
   @override
   String get vaultArchiveExportDone =>

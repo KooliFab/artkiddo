@@ -9,6 +9,9 @@
 // Fixed by the operation outbox: the rename is its own operation, and
 // the acknowledgement removes only the operation that was sent.
 
+@Tags(['data-safety'])
+library;
+
 import 'dart:async';
 
 import 'package:artkiddo_core/artkiddo_core.dart';

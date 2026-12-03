@@ -2,6 +2,9 @@
 // Each one cites the invariant of docs/architecture/data-invariants.md it proves
 // and ends by comparing what the remote side and every device hold.
 
+@Tags(['data-safety'])
+library;
+
 import 'dart:async';
 
 import 'package:artkiddo_core/artkiddo_core.dart';

@@ -17,8 +17,10 @@ class _FakeExporter extends VaultArchiveExporter {
     : super(db, LocalVault(), appVersion: 'test');
 
   @override
-  Future<VaultArchiveExport> shareArchive({ArchiveProgress? onProgress}) =>
-      onShare();
+  Future<VaultArchiveExport> shareArchive({
+    ArchiveProgress? onProgress,
+    void Function()? onWaitingForSync,
+  }) => onShare();
 }
 
 File? importedFile;
@@ -29,7 +31,10 @@ class _FakeImporter extends VaultArchiveImporter {
   _FakeImporter(AppDatabase db, this.onImport) : super(db, LocalVault());
 
   @override
-  Future<VaultArchiveImportResult> importArchive(File archive) {
+  Future<VaultArchiveImportResult> importArchive(
+    File archive, {
+    void Function()? onWaitingForSync,
+  }) {
     importedFile = archive;
     return onImport();
   }

@@ -1227,6 +1227,24 @@
   "@trashRestore": {
     "description": "Localized user-facing copy."
   },
+  "remoteTrashNoticeBody": "{count, plural, =1{Une œuvre de cet appareil a été mise à la corbeille par un autre membre de la famille. Restaurez-la avant le {until} si vous voulez la garder : sa photo originale sera ensuite effacée de cet appareil.} other{{count} œuvres de cet appareil ont été mises à la corbeille par un autre membre de la famille. Restaurez-les avant le {until} si vous voulez les garder : leurs photos originales seront ensuite effacées de cet appareil.}}",
+  "@remoteTrashNoticeBody": {
+    "description": "Gallery warning: another family member trashed artworks whose original lives on this device; until is the earliest local erase date.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "until": {
+        "type": "DateTime",
+        "format": "yMMMMd",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "remoteTrashNoticeOpenTrash": "Voir la corbeille",
+  "@remoteTrashNoticeOpenTrash": {
+    "description": "Button of the remote trash warning that opens the trash."
+  },
   "trashRestoring": "Restauration…",
   "@trashRestoring": {
     "description": "Localized user-facing copy."
@@ -1418,6 +1436,14 @@
   "@errorQuotaExceededBody": {
     "description": "Localized user-facing copy."
   },
+  "errorUpgradeRequiredTitle": "Mettez à jour l’application",
+  "@errorUpgradeRequiredTitle": {
+    "description": "Sync error: this app version can no longer synchronize."
+  },
+  "errorUpgradeRequiredBody": "La sauvegarde est en pause : cette version ne peut plus échanger avec le service. Vos œuvres restent sur cet appareil et rien n’est perdu ; la sauvegarde reprendra là où elle s’est arrêtée après la mise à jour.",
+  "@errorUpgradeRequiredBody": {
+    "description": "Sync error: this app version can no longer synchronize."
+  },
   "errorUnknownTitle": "Une erreur est survenue",
   "@errorUnknownTitle": {
     "description": "Localized user-facing copy."
@@ -1489,6 +1515,10 @@
         "type": "int"
       }
     }
+  },
+  "vaultArchiveWaitingForSync": "Synchronisation en cours… La copie commencera dès qu’elle sera terminée.",
+  "@vaultArchiveWaitingForSync": {
+    "description": "Archive export and import (settings): shown while a synchronization run must end first."
   },
   "vaultArchiveExportDone": "Archive créée et envoyée vers le partage. Vérifiez que vous l’avez enregistrée à un endroit sûr : rien n’est conservé pour vous automatiquement.",
   "@vaultArchiveExportDone": {

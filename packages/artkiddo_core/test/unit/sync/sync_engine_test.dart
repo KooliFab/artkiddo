@@ -3,6 +3,9 @@
 // `change_journal_pull_test.dart`) — family attachment, progress, vault
 // isolation and the single shared run.
 
+@Tags(['data-safety'])
+library;
+
 import 'dart:async';
 import 'dart:io';
 

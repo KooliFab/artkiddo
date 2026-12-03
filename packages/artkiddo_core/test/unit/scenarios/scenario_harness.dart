@@ -3,6 +3,7 @@
 // one remote side whose faults are triggered one by one, so a scenario reads
 // as a short story and ends with a full comparison of what every side holds.
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:artkiddo_core/artkiddo_core.dart';
@@ -35,8 +36,27 @@ class ScenarioBackend extends FakeProtocolBackend {
   /// Every journal read fails with this until it is cleared.
   Object? pullOutage;
 
+  /// Refuses an `opId` already applied with another content, as the real
+  /// remote side does (`OPERATION_ID_REUSED`). Off by default: the older
+  /// scenarios replay by id only.
+  bool strictOperationIds = false;
+  final _contentByOpId = <String, String>{};
+
+  static String _content(EntityPatch patch) => jsonEncode({
+    'entity': '${patch.entityType.name}/${patch.entityId}',
+    'fields': patch.fields,
+    'base': patch.baseRevisions,
+  });
+
   @override
   Future<MutationReceipt> applyPatch(EntityPatch patch) async {
+    if (strictOperationIds) {
+      final known = _contentByOpId[patch.opId];
+      if (known != null && known != _content(patch)) {
+        received.add(patch.opId);
+        throw OperationIdReusedException(patch.opId);
+      }
+    }
     final down = outage;
     if (down != null) {
       received.add(patch.opId);
@@ -57,7 +77,9 @@ class ScenarioBackend extends FakeProtocolBackend {
       duplicateNextRequest = false;
       await super.applyPatch(patch);
     }
-    return super.applyPatch(patch);
+    final receipt = await super.applyPatch(patch);
+    _contentByOpId.putIfAbsent(patch.opId, () => _content(patch));
+    return receipt;
   }
 
   @override
@@ -94,6 +116,32 @@ class World {
         : await Node.create(backend, fileOps: fileOps);
     _devices.add(node);
     return node;
+  }
+
+  /// A copy of [source] made by the system (a phone restored or transferred
+  /// from it): the same database, the same files, the same queue, the same
+  /// cursor. [source] keeps running.
+  Future<Node> cloneOf(Node source) async {
+    final copy = await device();
+    await copy.db.close();
+    final copyDb = File(p.join(copy.root.path, 'test.sqlite'));
+    if (copyDb.existsSync()) copyDb.deleteSync();
+    await source.db.customStatement('VACUUM INTO ?', [copyDb.path]);
+    final from = Directory(p.join(source.root.path, 'docs'));
+    for (final entity in from.listSync(recursive: true)) {
+      if (entity is! File) continue;
+      final target = File(
+        p.join(
+          copy.root.path,
+          'docs',
+          p.relative(entity.path, from: from.path),
+        ),
+      );
+      target.parent.createSync(recursive: true);
+      entity.copySync(target.path);
+    }
+    await copy.restart();
+    return copy;
   }
 
   Future<void> dispose() async {

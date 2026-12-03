@@ -2,6 +2,9 @@
 // leaves a truncated file, a reference to a missing file, or a deleted file
 // that is still needed.
 
+@Tags(['data-safety'])
+library;
+
 import 'dart:io';
 
 import 'package:artkiddo_core/artkiddo_core.dart';

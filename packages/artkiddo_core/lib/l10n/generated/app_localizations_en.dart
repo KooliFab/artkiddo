@@ -975,6 +975,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trashRestore => 'Restore';
 
   @override
+  String remoteTrashNoticeBody(int count, DateTime until) {
+    final intl.DateFormat untilDateFormat = intl.DateFormat.yMMMMd(localeName);
+    final String untilString = untilDateFormat.format(until);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Another family member put $count artworks from this device in the trash. Restore them before $untilString to keep them: their original photos will then be erased from this device.',
+      one:
+          'Another family member put an artwork from this device in the trash. Restore it before $untilString to keep it: its original photo will then be erased from this device.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remoteTrashNoticeOpenTrash => 'View trash';
+
+  @override
   String get trashRestoring => 'Restoring…';
 
   @override
@@ -1131,6 +1150,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'This artwork stays saved on this device. It will be sent automatically once space frees up.';
 
   @override
+  String get errorUpgradeRequiredTitle => 'Update the app';
+
+  @override
+  String get errorUpgradeRequiredBody =>
+      'Backup is paused: this version can no longer talk to the service. Your artworks stay on this device and nothing is lost; backup picks up where it stopped once the app is updated.';
+
+  @override
   String get errorUnknownTitle => 'Something went wrong';
 
   @override
@@ -1198,6 +1224,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String vaultArchiveExportProgress(int completed, int total) {
     return 'Preparing your copy… $completed of $total';
   }
+
+  @override
+  String get vaultArchiveWaitingForSync =>
+      'Syncing… Your copy will start as soon as it is done.';
 
   @override
   String get vaultArchiveExportDone =>

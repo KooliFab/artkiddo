@@ -39,6 +39,14 @@ class VaultArchiveImportException implements Exception {
   String toString() => 'VaultArchiveImportException(${failure.name}: $detail)';
 }
 
+/// The longest child name and story the remote side stores (its own
+/// `children_name_length` and `artworks_story_length` checks). The app's
+/// editors stay within them; an archive does not go through an editor, and a
+/// value beyond them would make an operation the remote side refuses on
+/// every attempt, so the archive is refused instead.
+const int kArchiveMaxChildNameLength = 100;
+const int kArchiveMaxStoryLength = 500;
+
 /// Every id of the vault is a lower-case UUID. It also builds file names, so
 /// accepting nothing else keeps a separator or a dot out of them.
 final RegExp _safeId = RegExp(
@@ -101,7 +109,7 @@ class ArchiveChild {
     final map = _map(json, 'child');
     return ArchiveChild(
       id: _id(map, 'id'),
-      name: _string(map, 'name'),
+      name: _bounded(map, 'name', kArchiveMaxChildNameLength),
       birthDate: _date(map, 'birthDate'),
       createdAt: _instant(map, 'createdAt'),
       updatedAt: _instant(map, 'updatedAt'),
@@ -159,7 +167,10 @@ class ArchiveArtwork {
       childId: _id(map, 'childId'),
       addedAt: _instant(map, 'addedAt'),
       drawnAt: map['drawnAt'] == null ? null : _date(map, 'drawnAt'),
-      story: map['story'] == null ? null : _string(map, 'story'),
+      // An empty story is no story (the repository stores null for it).
+      story: map['story'] == null || map['story'] == ''
+          ? null
+          : _bounded(map, 'story', kArchiveMaxStoryLength),
       imageWidth: _optionalInt(map, 'imageWidth'),
       imageHeight: _optionalInt(map, 'imageHeight'),
       audioDurationMs: _optionalInt(map, 'audioDurationMs'),
@@ -405,6 +416,16 @@ String _string(Map<String, Object?> map, String key) {
   final value = map[key];
   if (value is! String || value.isEmpty && key != 'story') {
     throw _invalid('$key must be a non-empty string');
+  }
+  return value;
+}
+
+/// A non-empty string of at most [max] characters (Unicode code points, as
+/// the remote side counts them).
+String _bounded(Map<String, Object?> map, String key, int max) {
+  final value = _string(map, key);
+  if (value.runes.length > max) {
+    throw _invalid('$key is longer than $max characters');
   }
   return value;
 }

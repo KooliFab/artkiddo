@@ -15,6 +15,7 @@ import 'atomic_file.dart';
 import 'file_digest.dart';
 import 'local_vault.dart';
 import 'media_versions.dart';
+import 'vault_activity_lock.dart';
 import 'vault_archive_manifest.dart';
 
 /// What [VaultArchiveImporter.importArchive] did.
@@ -91,7 +92,10 @@ class VaultArchiveImporter {
        _fileOps = fileOps ?? const DiskVaultFileOps(),
        _outbox = outbox ?? SyncOutboxRepository(_db);
 
-  Future<VaultArchiveImportResult> importArchive(File archive) async {
+  Future<VaultArchiveImportResult> importArchive(
+    File archive, {
+    void Function()? onWaitingForSync,
+  }) async {
     final temporary = await _temporaryDirectoryProvider();
     final work = await Directory(
       p.join(
@@ -101,7 +105,11 @@ class VaultArchiveImporter {
     ).create(recursive: true);
     try {
       final staged = await _validate(archive, work);
-      return await _apply(staged);
+      // Validation reads only the archive; applying it waits for a
+      // synchronization run of this vault to end, and holds it off.
+      return await VaultActivityLock.of(
+        _db,
+      ).run(() => _apply(staged), onWaiting: onWaitingForSync);
     } finally {
       try {
         await work.delete(recursive: true);

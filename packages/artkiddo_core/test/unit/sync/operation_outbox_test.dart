@@ -2,6 +2,9 @@
 // in the same transaction as the edit; an operation already sent never
 // changes.
 
+@Tags(['data-safety'])
+library;
+
 import 'dart:convert';
 import 'dart:io';
 

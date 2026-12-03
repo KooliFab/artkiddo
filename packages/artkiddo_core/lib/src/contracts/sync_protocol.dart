@@ -51,8 +51,26 @@
 /// owns the mapping to and from its own transport.
 library;
 
+import 'dart:async';
+
 /// Maximum number of changes in one [SyncChangePage].
 const int kMaxChangePageSize = 200;
+
+/// What this client can read from the change journal, sent with every
+/// request. Raise it, and only then, when the client learns a new
+/// field, change kind, lifecycle value, media role or format.
+///
+/// The remote side uses it two ways, and never breaks an installed app:
+/// * a shape introduced for reader `N` is only served to a client that
+///   declares `N` or more (older clients keep the journal they can read);
+/// * a reader below the minimum the service still supports is refused with
+///   [SyncUpgradeRequiredException]: the app keeps its data and its queue and
+///   asks for an update.
+///
+/// A client that still meets a shape it does not know while reading the
+/// journal stops **before** applying the page and keeps its cursor, so the
+/// updated app reads the same page again and nothing is skipped.
+const int kSyncReaderVersion = 1;
 
 /// Upper bound of the longest edge of a cloud photo, in pixels.
 const int kOptimizedPhotoMaxEdgePx = 1600;
@@ -392,8 +410,8 @@ final class MediaDescriptor {
         return MediaDescriptor(
           mediaId: map['mediaId'] as String,
           version: map['version'] as int,
-          role: MediaRole.values.byName(map['role'] as String),
-          format: MediaFormat.values.byName(map['format'] as String),
+          role: _byName(MediaRole.values, map['role'] as String),
+          format: _byName(MediaFormat.values, map['format'] as String),
           byteSize: map['byteSize'] as int,
           sha256: map['sha256'] as String,
           durationMs: map['durationMs'] as int?,
@@ -850,8 +868,8 @@ final class EntitySnapshot {
     final specs = syncFieldSpecs(type);
     for (final MapEntry(key: name, :value) in fields.entries) {
       final spec = specs[name];
-      _require(spec != null, 'unknown ${type.name} field: $name');
-      _checkValue(type, spec!, value);
+      if (spec == null) _unknownShape('unknown ${type.name} field: $name');
+      _checkValue(type, spec, value);
     }
     for (final name in revisions.keys) {
       final spec = specs[name];
@@ -923,8 +941,8 @@ final class SyncChange {
     final snapshot = map['snapshot'];
     return SyncChange(
       seq: map['seq'] as int,
-      kind: SyncChangeKind.values.byName(map['kind'] as String),
-      entityType: SyncEntityType.values.byName(map['entityType'] as String),
+      kind: _byName(SyncChangeKind.values, map['kind'] as String),
+      entityType: _byName(SyncEntityType.values, map['entityType'] as String),
       entityId: map['entityId'] as String,
       snapshot: snapshot == null ? null : EntitySnapshot.fromJson(snapshot),
       opId: map['opId'] as String?,
@@ -982,7 +1000,13 @@ final class SyncChangePage {
     }
   }
 
-  factory SyncChangePage.fromJson(Object? json) => _decode(
+  /// Reads a page of the journal. A shape this client does not know throws
+  /// [SyncUpgradeRequiredException] (see [kSyncReaderVersion]); a malformed
+  /// page stays a [FormatException].
+  factory SyncChangePage.fromJson(Object? json) =>
+      _readingJournal(() => SyncChangePage._fromJson(json));
+
+  factory SyncChangePage._fromJson(Object? json) => _decode(
     'SyncChangePage',
     () {
       final map = _asMap(json);
@@ -1104,6 +1128,19 @@ abstract interface class SyncProtocolBackend {
 
 sealed class SyncProtocolException implements Exception {
   const SyncProtocolException();
+}
+
+/// This version of the app cannot go on: the journal holds a shape it does
+/// not know (a newer version wrote it), or the remote side no longer serves
+/// its [kSyncReaderVersion]. Nothing was applied, the cursor did not move,
+/// and no local data or queued operation is touched; an update of the app
+/// resumes from the same point.
+final class SyncUpgradeRequiredException extends SyncProtocolException {
+  final String detail;
+  const SyncUpgradeRequiredException(this.detail);
+
+  @override
+  String toString() => 'SyncUpgradeRequiredException($detail)';
 }
 
 enum ChangeCursorInvalidReason { unreadable, generationChanged }
@@ -1250,7 +1287,8 @@ void _checkValue(SyncEntityType entity, SyncFieldSpec spec, Object? value) {
     SyncValueType.mediaRef => _tryMediaRef(value) != null,
     SyncValueType.lifecycle =>
       value is String &&
-          _lifecyclesOf(entity).any((lifecycle) => lifecycle.name == value),
+          (_lifecyclesOf(entity).any((lifecycle) => lifecycle.name == value) ||
+              _unknownShape('unknown ${entity.name} lifecycle: $value')),
   };
   _require(valid, 'invalid ${spec.type.name} value for ${spec.name}');
 }
@@ -1315,8 +1353,33 @@ Map<String, Object?> _asMap(Object? json) {
 
 void _onlyKeys(Map<String, Object?> map, Set<String> allowed) {
   for (final key in map.keys) {
-    if (!allowed.contains(key)) throw FormatException('Unknown key: $key');
+    if (allowed.contains(key)) continue;
+    if (_inJournal) _unknownShape('unknown key: $key');
+    throw FormatException('Unknown key: $key');
   }
+}
+
+const Symbol _journalZoneKey = #artkiddoSyncJournalRead;
+
+/// True while a page of the remote journal is being read: what this client
+/// does not know there was written by a newer version.
+bool get _inJournal => Zone.current[_journalZoneKey] == true;
+
+T _readingJournal<T>(T Function() read) =>
+    runZoned(read, zoneValues: {_journalZoneKey: true});
+
+/// A shape this client does not know. In the journal it means "update the
+/// app"; anywhere else it is a malformed value.
+Never _unknownShape(String what) {
+  if (_inJournal) throw SyncUpgradeRequiredException(what);
+  throw ArgumentError(what);
+}
+
+T _byName<T extends Enum>(List<T> values, String name) {
+  for (final value in values) {
+    if (value.name == name) return value;
+  }
+  _unknownShape('unknown $T: $name');
 }
 
 DateTime _parseInstant(Object? value) {

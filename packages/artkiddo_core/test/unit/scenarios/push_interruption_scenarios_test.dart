@@ -3,6 +3,9 @@
 // remote side has the change exactly once, the device holds nothing queued,
 // and nothing was created twice.
 
+@Tags(['data-safety'])
+library;
+
 import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;

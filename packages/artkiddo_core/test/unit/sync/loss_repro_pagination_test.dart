@@ -10,6 +10,9 @@
 // returned, and rows sharing a timestamp are distinct positions. Both
 // scenarios are kept, against a journal served in pages of two.
 
+@Tags(['data-safety'])
+library;
+
 import 'package:artkiddo_core/artkiddo_core.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';

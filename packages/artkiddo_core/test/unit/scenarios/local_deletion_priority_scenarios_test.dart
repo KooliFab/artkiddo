@@ -3,6 +3,9 @@
 // applied remotely once the network is back, and is never undone by a
 // concurrent remote edit or restore pulled in the meantime.
 
+@Tags(['data-safety'])
+library;
+
 import 'dart:io';
 
 import 'package:artkiddo_core/artkiddo_core.dart';

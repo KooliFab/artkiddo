@@ -12,6 +12,7 @@ import '../database/app_database.dart';
 import '../logging/log.dart';
 import 'file_digest.dart';
 import 'local_vault.dart';
+import 'vault_activity_lock.dart';
 import 'vault_archive_manifest.dart';
 import 'vault_rescue_export.dart' show RescueExportInsufficientSpaceException;
 
@@ -82,7 +83,21 @@ class VaultArchiveExporter {
   ///
   /// Throws [RescueExportInsufficientSpaceException] before writing anything
   /// when the volume is too small.
+  ///
+  /// The export holds the vault's [VaultActivityLock]: started during a
+  /// synchronization run, it waits for the run to end ([onWaitingForSync] is
+  /// called first), and no run changes the vault while it is written. The
+  /// archive is one coherent state of the vault, which its own importer
+  /// accepts.
   Future<VaultArchiveExport> exportArchive({
+    ArchiveProgress? onProgress,
+    void Function()? onWaitingForSync,
+  }) => VaultActivityLock.of(_db).run(
+    () => _exportArchive(onProgress: onProgress),
+    onWaiting: onWaitingForSync,
+  );
+
+  Future<VaultArchiveExport> _exportArchive({
     ArchiveProgress? onProgress,
   }) async {
     final plan = await _plan();
@@ -151,8 +166,14 @@ class VaultArchiveExporter {
   }
 
   /// Builds the archive, then opens the system share sheet on it.
-  Future<VaultArchiveExport> shareArchive({ArchiveProgress? onProgress}) async {
-    final result = await exportArchive(onProgress: onProgress);
+  Future<VaultArchiveExport> shareArchive({
+    ArchiveProgress? onProgress,
+    void Function()? onWaitingForSync,
+  }) async {
+    final result = await exportArchive(
+      onProgress: onProgress,
+      onWaitingForSync: onWaitingForSync,
+    );
     await _share(result.archive);
     return result;
   }
@@ -188,14 +209,17 @@ class VaultArchiveExporter {
   }
 
   Future<_Plan> _plan() async {
-    final children = await _db.select(_db.childrenTable).get();
-    final artworks = await (_db.select(
-      _db.artworksTable,
-    )..orderBy([(t) => OrderingTerm(expression: t.addedAt)])).get();
-    final versions = {
-      for (final row in await _db.select(_db.mediaVersionsTable).get())
-        row.localPath: row,
-    };
+    // One read transaction: every artwork's child is in the same snapshot.
+    final (children, artworks, versionRows) = await _db.transaction(
+      () async => (
+        await _db.select(_db.childrenTable).get(),
+        await (_db.select(
+          _db.artworksTable,
+        )..orderBy([(t) => OrderingTerm(expression: t.addedAt)])).get(),
+        await _db.select(_db.mediaVersionsTable).get(),
+      ),
+    );
+    final versions = {for (final row in versionRows) row.localPath: row};
 
     final files = <_SourceFile>[];
     final missing = <ArchiveMissing>[];

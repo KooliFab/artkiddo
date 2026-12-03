@@ -1,3 +1,6 @@
+@Tags(['data-safety'])
+library;
+
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -516,4 +519,110 @@ void main() {
       );
     });
   });
+
+  // V-01: a journal page written for a newer reader. The app stops
+  // before applying anything and asks for an update instead of failing on
+  // every run or dropping what it does not understand.
+  group('a journal page from a newer protocol', () {
+    Map<String, Object?> page() =>
+        jsonDecode(
+              jsonEncode(
+                SyncChangePage(
+                  changes: [
+                    SyncChange(
+                      seq: 1,
+                      kind: SyncChangeKind.upsert,
+                      entityType: SyncEntityType.child,
+                      entityId: _child,
+                      snapshot: EntitySnapshot(
+                        fields: const {'name': 'Léa', 'lifecycle': 'active'},
+                        revisions: const {'name': 1, 'lifecycle': 1},
+                      ),
+                    ),
+                  ],
+                  nextCursor: ChangeCursor(value: 'c', generation: 1),
+                  hasMore: false,
+                  generation: 1,
+                ).toJson(),
+              ),
+            )
+            as Map<String, Object?>;
+
+    Map<String, Object?> change(Map<String, Object?> json) =>
+        (json['changes']! as List).single as Map<String, Object?>;
+    Map<String, Object?> fields(Map<String, Object?> json) =>
+        (change(json)['snapshot']! as Map<String, Object?>)['fields']!
+            as Map<String, Object?>;
+
+    final upgrade = throwsA(isA<SyncUpgradeRequiredException>());
+
+    test('the current shape reads back', () {
+      expect(SyncChangePage.fromJson(page()).changes.single.seq, 1);
+    });
+
+    test(
+      'an unknown key, kind, entity, field or lifecycle asks for an update',
+      () {
+        expect(
+          () => SyncChangePage.fromJson(page()..['watermark'] = 3),
+          upgrade,
+        );
+        expect(
+          () => SyncChangePage.fromJson(page()..let((j) => change(j)['x'] = 1)),
+          upgrade,
+        );
+        expect(
+          () => SyncChangePage.fromJson(
+            page()..let((j) => change(j)['kind'] = 'archive'),
+          ),
+          upgrade,
+        );
+        expect(
+          () => SyncChangePage.fromJson(
+            page()..let((j) => change(j)['entityType'] = 'album'),
+          ),
+          upgrade,
+        );
+        expect(
+          () => SyncChangePage.fromJson(
+            page()..let((j) => fields(j)['nickname'] = 'Lé'),
+          ),
+          upgrade,
+        );
+        expect(
+          () => SyncChangePage.fromJson(
+            page()..let((j) => fields(j)['lifecycle'] = 'hidden'),
+          ),
+          upgrade,
+        );
+      },
+    );
+
+    test('a malformed page stays a format error, not an update request', () {
+      expect(
+        () => SyncChangePage.fromJson(
+          page()..let((j) => change(j)['seq'] = 'one'),
+        ),
+        throwsFormatException,
+      );
+      expect(
+        () => SyncChangePage.fromJson(
+          page()..let((j) => fields(j)['lifecycle'] = 3),
+        ),
+        throwsFormatException,
+      );
+    });
+
+    test('outside a journal read, unknown values are still refused', () {
+      final patch = _artworkCreation().toJson()..['extra'] = true;
+      expect(
+        () => EntityPatch.fromJson(patch),
+        throwsA(isNot(isA<SyncUpgradeRequiredException>())),
+      );
+    });
+  });
+}
+
+extension<T> on T {
+  void let(void Function(T value) apply) => apply(this);
 }
