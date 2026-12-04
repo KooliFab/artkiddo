@@ -84,6 +84,16 @@ class OutboxReceiptHandler {
         final field = conflict.field;
         switch (conflict.kind) {
           case FieldConflictKind.field || FieldConflictKind.audio:
+            if (specs[field]?.rule == FieldMergeRule.createOnly) {
+              // Written once, by whichever creation reached the remote side
+              // first (another phone of the family, or the same artwork
+              // restored here from an archive). The remote value stands and
+              // the pull brings it; sending this one again could never be
+              // accepted and would hold the operation for ever. The local
+              // files stay where they are.
+              await _setRevision(patch, later, field, conflict.remoteRevision);
+              break;
+            }
             if (specs[field]?.rule == FieldMergeRule.lifecycle) {
               // A lifecycle is state, not a value to keep; the pull
               // converges it. The conflicting patch is not sent again.

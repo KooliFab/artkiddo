@@ -147,6 +147,65 @@ void main() {
     },
   );
 
+  test('a creation that meets the same artwork already created elsewhere '
+      'adopts its create-only values and is not sent again', () async {
+    // An archive restored on a phone of an account that already holds the
+    // artwork: the restored creation names the photo by another reference.
+    final photo = MediaDescriptor(
+      mediaId: _artworkId,
+      version: 1,
+      role: MediaRole.optimized,
+      format: MediaFormat.jpeg,
+      byteSize: 2048,
+      sha256: 'a1' * 32,
+      widthPx: 40,
+      heightPx: 30,
+    );
+    final remotePhoto = {'mediaId': _mediaId, 'version': 1};
+    final patch = EntityPatch(
+      opId: _opA,
+      entityType: SyncEntityType.artwork,
+      entityId: _artworkId,
+      baseRevisions: const {'childId': 0, 'addedAt': 0, 'photo': 0, 'story': 0},
+      fields: {
+        'childId': _childId,
+        'addedAt': syncInstantValue(DateTime.utc(2026, 1, 1)),
+        'photo': photo.ref.toJson(),
+        'story': 'Un dragon bleu',
+      },
+      media: [photo],
+      createdAt: DateTime.utc(2026, 10, 1),
+    );
+    final entry = await queueSent(patch);
+
+    final outcome = await handler.apply(
+      entry: entry,
+      patch: patch,
+      receipt: MutationReceipt(
+        opId: _opA,
+        accepted: {'childId': 1, 'addedAt': 1, 'story': 1},
+        conflicts: [
+          FieldConflict(
+            field: 'photo',
+            localValue: photo.ref.toJson(),
+            remoteValue: remotePhoto,
+            baseRevision: 0,
+            remoteRevision: 1,
+            kind: FieldConflictKind.field,
+          ),
+        ],
+      ),
+    );
+
+    expect(outcome.resendQueued, isFalse);
+    expect(
+      await outbox.operationsOf(SyncEntityKind.artwork, _artworkId),
+      isEmpty,
+      reason: 'nothing held for ever',
+    );
+    expect(await history.listReplacedValues(_artworkId), isEmpty);
+  });
+
   test('an edit of a trashed or purged artwork stays recoverable and is not '
       'sent again', () async {
     final patch = EntityPatch(
